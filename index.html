@@ -61,6 +61,12 @@ lines.innerHTML=P.map(p=>`<line x1="${p.x}" y1="${p.y}" x2="${p.lx}" y2="${p.ly}
 map.insertAdjacentHTML('beforeend',P.map(p=>`<div class="dot" style="left:${p.x}%;top:${p.y}%;background:${p.c}"></div>`).join('')+
  P.map(p=>`<div class="slot${p.ly>80?' up':''}${p.lx>30&&p.lx<36?' side':p.lx<14?' lft':p.lx>84?' rgt':''}" tabindex="0" role="button" data-l="${p.L}" style="left:${p.lx}%;top:${p.ly}%;background:${p.c}">${p.L}</div>`).join(''));
 const slots=[...map.querySelectorAll('.slot')];
+// Deal the letters out again so each place gets a new one (slots are in the same order as P).
+function shuffleLetters(){
+  const ls=P.map(p=>p.L);
+  for(let i=ls.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ls[i],ls[j]]=[ls[j],ls[i]]}
+  P.forEach((p,i)=>{p.L=ls[i];slots[i].dataset.l=ls[i];slots[i].firstChild.data=ls[i]});
+}
 const bankNames=()=>P.map(p=>p.n).filter(n=>!Object.values(placed).includes(n)).sort();
 function render(){
   chipsEl.innerHTML=bankNames().map(n=>`<div class="chip${sel===n?' sel':''}" tabindex="0" role="button">${n}</div>`).join('')||'<span style="color:var(--soft)">All placed. Hit Check answers.</span>';
@@ -110,8 +116,8 @@ document.getElementById('check').onclick=()=>{
   scoreEl.textContent=`${right} / ${P.length} correct`;scoreEl.style.color=right===P.length?'var(--ok)':'';render();
 };
 document.getElementById('show').onclick=()=>{P.forEach(p=>placed[p.L]=p.n);sel=null;checked=true;scoreEl.textContent='Answers shown';scoreEl.style.color='';render()};
-document.getElementById('reset').onclick=()=>{for(const k in placed)delete placed[k];sel=null;checked=false;scoreEl.textContent='';render()};
-render();
+document.getElementById('reset').onclick=()=>{for(const k in placed)delete placed[k];sel=null;checked=false;scoreEl.textContent='';shuffleLetters();render()};
+shuffleLetters();render();
 }
 </script>
 </body></html>
