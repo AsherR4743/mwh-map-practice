@@ -15,7 +15,9 @@ body.dragging .chip{cursor:grabbing}
 button,.map,.slot,.tag,.chip{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .map{-webkit-user-drag:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style>
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+</head><body>
 <style>
 header{padding:22px 0 12px}header p{margin:6px 0 0;color:var(--soft)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
@@ -27,7 +29,7 @@ button:focus-visible,.chip:focus-visible,.slot:focus-visible{outline:3px solid #
 <header class="wrap">
 <h1>Exploration &amp; empire map practice</h1>
 <p>Drag each place onto its letter. On a phone, tap a name, then tap a letter. Tap a placed name to send it back.</p>
-<div class="bar"><button class="main" id="check">Check answers</button><button id="show">Show answers</button><button id="reset">Reset</button><span id="score" aria-live="polite"></span></div>
+<div class="bar"><button class="main" id="check">Check answers</button><button id="show">Show answers</button><button id="reset">Reset</button><button id="theme">Dark mode</button><span id="score" aria-live="polite"></span></div>
 </header>
 <style>
 .howto{margin-top:16px}
@@ -142,6 +144,13 @@ document.getElementById('check').onclick=()=>{
 document.getElementById('show').onclick=()=>{P.forEach(p=>placed[p.L]=p.n);sel=null;checked=true;scoreEl.textContent='Answers shown';scoreEl.style.color='';render()};
 document.getElementById('reset').onclick=()=>{for(const k in placed)delete placed[k];sel=null;checked=false;scoreEl.textContent='';shuffleLetters();render()};
 shuffleLetters();render();
+// Theme: follows the device until the button is used, then remembers the choice.
+const root=document.documentElement,themeBtn=document.getElementById('theme'),sysDark=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':sysDark.matches;
+const labelTheme=()=>{themeBtn.textContent=isDark()?'Light mode':'Dark mode'};
+themeBtn.onclick=()=>{root.dataset.theme=isDark()?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch{}labelTheme()};
+sysDark.addEventListener('change',labelTheme);
+labelTheme();
 }
 </script>
 </body></html>
