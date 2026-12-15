@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 h1{font:700 clamp(28px,4.5vw,44px)/1.05 Outfit,sans-serif;margin:0}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
-body.dragging .chip{cursor:grabbing}
+body.dragging :is(.chip,.slot){cursor:grabbing}
 button,.map,.slot,.tag,.chip{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .map{-webkit-user-drag:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,11 +24,11 @@ header{padding:22px 0 12px}header p{margin:6px 0 0;color:var(--soft)}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
 button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
 button:focus-visible,.chip:focus-visible,.slot:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-#score{font:700 20px Outfit,sans-serif;margin-left:auto}
+#score{font:700 20px/1.5 Outfit,sans-serif;margin-left:auto;min-width:150px;min-height:30px;text-align:right}
 </style>
 <header class="wrap">
 <h1>Modern World History (1st Semester) Map Practice</h1>
-<p>Drag each place onto its circle. On a phone, tap a name, then tap a circle. Tap a placed name to send it back.</p>
+<p>Drag each place onto its circle. On a phone, tap a name, then tap a circle. Drag a placed name to move it, or tap it to send it back.</p>
 <div class="bar"><button class="main" id="check">Check answers</button><button id="show">Show answers</button><button id="reset">Reset</button><button id="theme">Dark mode</button><span id="score" aria-live="polite"></span></div>
 </header>
 <style>
@@ -42,7 +42,7 @@ button:focus-visible,.chip:focus-visible,.slot:focus-visible{outline:3px solid #
 <section class="wrap howto"><details open><summary>How to use</summary>
 <ol>
 <li>Drag a place name from the word bank onto its circle on the map. (On a phone, tap a name, then tap a circle.)</li>
-<li>Tap a placed name to send it back to the word bank.</li>
+<li>Drag a placed name to another circle to move it, or tap it to send it back to the word bank.</li>
 <li>Pin colors show the region: blue for Europe, orange for Africa, green for Asia, red for the Americas.</li>
 <li>Press Check answers to see your score. Wrong answers turn red and show the correct place.</li>
 <li>Use Show answers to study the key, and Reset to try again.</li>
@@ -58,7 +58,7 @@ button:focus-visible,.chip:focus-visible,.slot:focus-visible{outline:3px solid #
 .slot.pick{animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.15)}}
 .tag{position:absolute;left:50%;top:44px;transform:translateX(-50%);white-space:nowrap;font:600 13px/1 Inter,sans-serif;padding:7px 10px;border-radius:8px;background:#fff;color:#0f172a;border:2px solid currentColor;box-shadow:0 2px 6px #0003;text-align:left}
-.up .tag{top:auto;bottom:44px}.side .tag{left:auto;right:46px;top:50%;transform:translateY(-50%)}.slot.full{z-index:3;background:var(--c)}.lft .tag{left:-4px;transform:none}.rgt .tag{left:auto;right:-4px;transform:none}
+.up .tag{top:auto;bottom:44px}.side .tag{left:auto;right:46px;top:50%;transform:translateY(-50%)}.slot.full{z-index:3;background:var(--c);touch-action:none;cursor:grab}.slot.from{background:#fff}.slot.from .tag{visibility:hidden}.lft .tag{left:-4px;transform:none}.rgt .tag{left:auto;right:-4px;transform:none}
 .tag.ok{border-color:var(--ok);background:#dcfce7}.tag.bad{border-color:var(--bad);background:#fee2e2}
 .tag i{font-style:normal;display:block;font-size:12px;color:var(--ok);margin-top:4px}
 </style>
@@ -69,7 +69,7 @@ button:focus-visible,.chip:focus-visible,.slot:focus-visible{outline:3px solid #
 #chips{display:flex;flex-wrap:wrap;gap:10px;min-height:52px}
 .chip{font:600 15px Inter,sans-serif;padding:11px 14px;border-radius:10px;background:var(--chip);border:2px solid var(--line);cursor:grab;touch-action:none;user-select:none}
 .chip.sel{border-color:#f59e0b;background:light-dark(#fef3c7,#3b2f10)}
-.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.92;transform:translate(-50%,-50%) rotate(-2deg);box-shadow:0 8px 20px #0005}
+.ghost{position:fixed;pointer-events:none;z-index:50;left:0;top:0;opacity:.92;will-change:transform;box-shadow:0 8px 20px #0005}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:18px;color:var(--soft);font-size:14px}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
 </style>
@@ -103,32 +103,52 @@ function drop(name,L){
   placed[L]=name;sel=null;checked=false;scoreEl.textContent='';render();
 }
 function unplace(L){delete placed[L];checked=false;scoreEl.textContent='';render()}
-let drag=null;
-chipsEl.addEventListener('pointerdown',e=>{
-  const c=e.target.closest('.chip');if(!c)return;
-  e.preventDefault(); // no text selection or native drag; taps are handled on pointerup
-  drag={name:c.textContent,x:e.clientX,y:e.clientY,ghost:null,moved:false};
-  c.setPointerCapture(e.pointerId);
+// Dragging works from the word bank and from a filled circle. Screen updates run once per frame.
+let drag=null,dragEnded=false;
+const slotAt=(x,y)=>document.elementFromPoint(x,y)?.closest('.slot');
+function startDrag(e,el,name,from){
+  if(drag||e.button)return;
+  e.preventDefault(); // no text selection or native drag
+  drag={id:e.pointerId,el,name,from,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,ghost:null,hot:null,raf:0};
+  el.setPointerCapture(e.pointerId);
+}
+function paintDrag(){
+  drag.raf=0;
+  drag.ghost.style.transform=`translate3d(${drag.x}px,${drag.y}px,0) translate(-50%,-50%) rotate(-2deg)`;
+  const hit=slotAt(drag.x,drag.y);
+  if(hit!==drag.hot){drag.hot?.classList.remove('hot');hit?.classList.add('hot');drag.hot=hit}
+}
+function stopDrag(){
+  const d=drag;drag=null;cancelAnimationFrame(d.raf);
+  d.ghost?.remove();d.hot?.classList.remove('hot');d.el.classList.remove('from');document.body.classList.remove('dragging');
+  return d;
+}
+chipsEl.addEventListener('pointerdown',e=>{const c=e.target.closest('.chip');if(c)startDrag(e,c,c.textContent,null)});
+map.addEventListener('pointerdown',e=>{dragEnded=false;const s=e.target.closest('.slot');if(s&&placed[s.dataset.l])startDrag(e,s,placed[s.dataset.l],s.dataset.l)});
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  drag.x=e.clientX;drag.y=e.clientY;
+  if(!drag.ghost){
+    if(Math.hypot(drag.x-drag.x0,drag.y-drag.y0)<=6)return;
+    const g=document.createElement('div');g.className='chip ghost';g.textContent=drag.name;document.body.append(g);drag.ghost=g;
+    document.body.classList.add('dragging');if(drag.from)drag.el.classList.add('from');
+    paintDrag();
+  }else if(!drag.raf)drag.raf=requestAnimationFrame(paintDrag);
 });
-chipsEl.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
-    drag.moved=true;document.body.classList.add('dragging');const g=document.createElement('div');g.className='chip ghost';g.textContent=drag.name;document.body.append(g);drag.ghost=g}
-  if(drag.ghost){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
-    const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot');
-    slots.forEach(s=>s.classList.toggle('hot',s===hit))}
+document.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=stopDrag();
+  if(!d.ghost){if(!d.from){sel=sel===d.name?null:d.name;render()}return} // a tap; taps on circles are handled by click
+  dragEnded=true;
+  const under=document.elementFromPoint(e.clientX,e.clientY),to=under?.closest('.slot')?.dataset.l;
+  if(to){if(to!==d.from)drop(d.name,to)}
+  else if(d.from&&under?.closest('.bank'))unplace(d.from);
 });
-const end=e=>{
-  document.body.classList.remove('dragging');
-  if(!drag)return;
-  if(drag.moved){const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot');drag.ghost.remove();slots.forEach(s=>s.classList.remove('hot'));if(hit)drop(drag.name,hit.dataset.l)}
-  else{sel=sel===drag.name?null:drag.name;render()}
-  drag=null;
-};
-chipsEl.addEventListener('pointerup',end);chipsEl.addEventListener('pointercancel',e=>{document.body.classList.remove('dragging');if(drag?.ghost)drag.ghost.remove();drag=null;slots.forEach(s=>s.classList.remove('hot'))});
+document.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)stopDrag()});
 chipsEl.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.chip')){e.preventDefault();sel=e.target.textContent;render()}});
 map.addEventListener('dragstart',e=>e.preventDefault());
 map.addEventListener('click',e=>{
+  if(dragEnded&&e.detail){dragEnded=false;return} // the click that follows a drag
   const s=e.target.closest('.slot');if(!s)return;
   if(sel)drop(sel,s.dataset.l);else if(placed[s.dataset.l])unplace(s.dataset.l);
 });
