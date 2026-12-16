@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World history car quiz</title>
+<meta name="claude:search" content="A hands-free voice quiz for a modern world history fall exam. It asks a question out loud, listens to the spoken answer, has Claude grade it, and moves on. One large start button on a plain page.">
+<!-- The page holds an API key, so it may only run its own code and only talk to the Claude API. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a2a);--ink:light-dark(#0f172a,#e7edf6);--soft:light-dark(#475569,#a9b6c8);--line:light-dark(#cbd5e1,#2b3a52);--chip:light-dark(#f1f5f9,#1a2840);--link:light-dark(#1d4ed8,#93b4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:720px;margin:auto;padding:22px 16px 40px;display:grid;gap:16px}
+h1{font:700 clamp(28px,4.5vw,44px)/1.05 Outfit,sans-serif;margin:0}p{margin:0}
+nav{display:flex;gap:20px}a{color:var(--link);font-weight:600}nav a{padding:6px 0}
+#go{width:100%;min-height:42vh;border:0;border-radius:24px;background:#1d4ed8;color:#fff;cursor:pointer;font:700 clamp(36px,9vw,64px)/1.1 Outfit,sans-serif;padding:20px}
+#go[data-s=speaking]{background:#334155}#go[data-s=listening]{background:#15803d}#go[data-s=thinking]{background:#6d28d9}
+#go small{display:block;font:600 17px/1.4 Inter,sans-serif;margin-top:12px}
+#q{font:700 24px/1.25 Outfit,sans-serif}#said,#reply{color:var(--soft);overflow-wrap:anywhere}#reply{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select,input{font:600 16px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink)}
+button{cursor:pointer}input{flex:1 1 220px;font-weight:400}select{flex:1}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+details{border:1.5px solid var(--line);border-radius:10px;padding:0 16px;background:var(--chip)}summary{font:700 18px/1.3 Outfit,sans-serif;padding:12px 0;cursor:pointer}
+details>div{display:grid;gap:12px;padding-bottom:16px}details input,details button{background:var(--bg)}ul{margin:0;padding-left:20px}
+</style></head><body><main>
+<nav><a href="../">Map practice</a><a href="../flash-cards/">Flash cards</a></nav>
+<h1>World history car quiz</h1>
+<p>Press start before the car is moving. After that it all works by voice.</p>
+<button id="go" data-s="idle"><span id="big">Start</span><small id="sub"></small></button>
+<div aria-live="polite" style="display:grid;gap:6px"><p id="q"></p><p id="said"></p><p id="reply"></p></div>
+<div class="row"><select id="deck" aria-label="What to study"></select><span id="score"></span></div>
+<details id="setup"><summary>Claude API key</summary><div>
+<p id="kstate"></p>
+<div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" aria-label="Claude API key" placeholder="Paste your key here"><button id="save">Save</button><button id="forget">Remove</button></div>
+<p>Make a key at <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">platform.claude.com</a>. It is saved only in this browser and sent only to the Claude API. Use a separate key just for this, set a low spend limit, and don't save it on a shared device.</p>
+<p>Without a key, the quiz still reads each question, gives you time to think, then reads the answer.</p></div></details>
+<details><summary>Things you can say</summary><div><ul>
+<li>Your answer, in your own words</li><li>“Hint”, “repeat” or “skip”</li><li>“I don't know” to hear the answer</li><li>A question, like “wait, who was he married to?”</li><li>“Stop the quiz” to finish</li></ul>
+<p>Keep this page open with the screen on. Locking the phone or switching apps stops the quiz.</p></div></details>
+</main>
+<script src="../cards.js"></script>
+<script type="module" src="quiz.js"></script>
+</body></html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>World history flash cards</title>
+<meta name="claude:search" content="Flash cards for a modern world history fall exam: people, terms and dates from the Renaissance to the Industrial Revolution. Tap a ruled index card to flip it, sort it into got it or still learning, then restudy the misses. White index card on an ultramarine background. Similar to Quizlet or Anki.">
+<meta name="viewport" content="width=device-width">
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gelasio:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2b3fc4,#131b57);--on:#fff;--card:light-dark(#fff,#f1f0ea);--ink:#171a33;--rule:#bcd3ee;--red:#e2442f;--soft:light-dark(#4256d8,#26307a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:820px;min-height:100%;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:14px}
+h1{font:700 32px/1.05 Gelasio,Georgia,serif;margin:0}
+nav{display:flex;gap:20px}nav a{color:#fff;font-weight:600;padding:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,select{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--soft);color:var(--on);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+select{flex:1 1 170px}
+#bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}#bar i{display:block;height:100%;width:0;background:#fff}
+#card{flex:1;min-height:340px;max-height:500px;width:100%;padding:0;display:flex;flex-direction:column;text-align:left;background:var(--card);color:var(--ink);border-radius:10px;box-shadow:8px 8px 0 #0003;overflow:hidden;white-space:normal}
+#tag{display:flex;justify-content:space-between;gap:12px;padding:14px 22px 10px;border-bottom:2px solid var(--red);font-size:15px}
+#txt{flex:1;display:flex;flex-direction:column;justify-content:center;padding:18px 22px;background:repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px);font-weight:400}
+#txt.q{font:700 clamp(30px,6.5vw,50px)/1.1 Gelasio,Georgia,serif;text-align:center;background:none;overflow-wrap:break-word}
+#txt.a{font-size:clamp(18px,2.8vw,21px);line-height:36px;justify-content:flex-start;padding-block:0}
+#card.turn{animation:t .22s}@keyframes t{from{transform:scaleX(.1)}}
+.mark{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mark button{min-height:54px}
+#no{background:var(--red)}#yes{background:#fff;color:#171a33}
+#tip{font-size:14px;margin:0}
+@media(max-width:500px){#tip{display:none}}
+@media(prefers-reduced-motion:reduce){#card.turn{animation:none}}
+</style></head><body><main>
+<nav><a href="../">Map practice</a><a href="../car-quiz/">Car quiz</a></nav>
+<h1>World history flash cards</h1>
+<div class="row"><select id="deck" aria-label="Deck"></select><button id="shuf">Shuffle</button><button id="side" aria-pressed="false">Definition first</button></div>
+<div class="row" style="justify-content:space-between"><span id="pos"></span><span id="score"></span></div>
+<div id="bar"><i></i></div>
+<button id="card" aria-live="polite"><span id="tag"><span id="kind"></span><span id="hint"></span></span><span id="txt"></span></button>
+<div class="mark"><button id="no">Still learning</button><button id="yes">Got it</button></div>
+<div class="row"><button id="back">Undo</button><button id="again">Start over</button></div>
+<p id="tip">Keys: space flips, left arrow is still learning, right arrow is got it, Z is undo.</p>
+</main><script src="../cards.js"></script>
+<script>{
+const C=MWH_CARDS;
+const $=i=>document.getElementById(i);
+const D=[['All cards',c=>1],['All people',c=>c.k=='People'],['All terms',c=>c.k=='Terms'],['Key dates',c=>c.k=='Dates']];
+for(const u of['I','II','III','IV'])for(const k of['People','Terms'])if(C.some(c=>c.u==u&&c.k==k))D.push([`Unit ${u} ${k.toLowerCase()}`,c=>c.u==u&&c.k==k]);
+$('deck').innerHTML=D.map((d,i)=>`<option value="${i}">${d[0]} (${C.filter(d[1]).length})</option>`).join('');
+let s={d:0,q:[],r:[],rev:false},up=false;
+const all=()=>C.map((c,i)=>i).filter(i=>D[s.d][1](C[i]));
+const start=q=>{s.q=q;s.r=[];up=false;draw()};
+const missed=()=>s.q.filter((x,i)=>s.r[i]===0);
+const save=()=>{try{localStorage.setItem('mwh-cards',JSON.stringify(s))}catch{}};
+function draw(){
+  const n=s.r.length,t=s.q.length,done=n>=t,m=missed().length,c=C[s.q[n]],def=up!==s.rev,x=$('txt');
+  $('deck').value=s.d;$('side').setAttribute('aria-pressed',s.rev);$('side').textContent=s.rev?'Term first':'Definition first';
+  $('pos').textContent=done?'Deck finished':`Card ${n+1} of ${t}`;$('score').textContent=`${n-m} got it, ${m} still learning`;
+  $('bar').firstChild.style.width=n/t*100+'%';$('back').disabled=!n;$('no').disabled=$('yes').disabled=done;
+  if(done){$('kind').textContent=D[s.d][0];$('hint').textContent='';x.className='q';
+    x.textContent=m?`You knew ${t-m} of ${t}. Tap to study the ${m} you missed.`:`You knew all ${t}. Tap to go again.`}
+  else{$('kind').textContent=c.k=='Dates'?'Key dates':`Unit ${c.u} ${c.k.toLowerCase()}`;$('hint').textContent=up?'Tap to flip back':'Tap to flip';
+    x.className=def&&c.k!='Dates'?'a':'q';x.textContent='';
+    for(const l of def?c.b:[c.f]){const e=document.createElement('span');e.textContent=l;x.append(e)}}
+  save()}
+function flip(){if(s.r.length>=s.q.length){const m=missed();return start(mix(m.length?m:all()))}
+  up=!up;draw();const k=$('card');k.classList.remove('turn');void k.offsetWidth;k.classList.add('turn')}
+function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function mark(v){if(s.r.length<s.q.length){s.r.push(v);up=false;draw()}}
+function undo(){if(s.r.length){s.r.pop();up=false;draw()}}
+$('card').onclick=flip;$('yes').onclick=()=>mark(1);$('no').onclick=()=>mark(0);$('back').onclick=undo;
+$('again').onclick=()=>start(all());$('shuf').onclick=()=>start(mix(all()));
+$('side').onclick=()=>{s.rev=!s.rev;up=false;draw()};
+$('deck').onchange=e=>{s.d=+e.target.value;start(all())};
+addEventListener('keydown',e=>{if(e.target.tagName=='SELECT'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==' '){e.preventDefault();if(!e.repeat)flip()}else if(e.key=='ArrowRight')mark(1);else if(e.key=='ArrowLeft')mark(0);else if(e.key=='z')undo()});
+addEventListener('keyup',e=>{if(e.key==' '&&e.target.tagName=='BUTTON')e.preventDefault()});
+try{const o=JSON.parse(localStorage.getItem('mwh-cards'));if(o&&D[o.d]&&o.q.length&&o.q.every(i=>C[i])&&Array.isArray(o.r))s=o}catch{}
+s.q.length?draw():start(all());
+}</script></body></html>
