@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World history fill in the blank</title>
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{min-height:100%}
+body{--c:#5b21b6;margin:0;background:var(--c);color:#fff;font:17px/1.5 Inter,system-ui,sans-serif;transition:background .25s;overflow-x:clip}
+body[data-c="1"]{--c:#b91c3c}body[data-c="2"]{--c:#1450c8}body[data-c="3"]{--c:#9a4a00}
+body[data-r=right]{--c:#14702b}body[data-r=wrong]{--c:#a3152f}
+main{max-width:760px;margin:auto;padding:18px 16px 40px;display:grid;gap:18px}
+nav,.row{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}.row{gap:12px}
+a{color:#fff;font-weight:600;padding:4px 0}h1,h2,p,ul{margin:0}
+h1{font:700 clamp(34px,7vw,56px)/1.05 Outfit,sans-serif}h2{font:700 24px/1.2 Outfit,sans-serif}
+button,select{font:700 18px Outfit,sans-serif;min-height:52px;padding:0 22px;border-radius:12px;border:0;cursor:pointer}
+button{background:#fff;color:#171a33;box-shadow:0 4px 0 #0004}button:active{transform:translateY(3px);box-shadow:0 1px 0 #0004}
+button.quiet{background:#0004;color:#fff;box-shadow:none}button:disabled{opacity:.5;cursor:default}
+select{width:100%;background:#fff;color:#171a33}label{display:grid;gap:4px;flex:1 1 170px;font-weight:600}
+:focus-visible{outline:3px solid #ffd43b;outline-offset:3px}
+.big{width:100%;min-height:68px;font-size:24px}
+#top{justify-content:space-between;font:700 18px Outfit,sans-serif}
+#time{height:14px;border-radius:7px;background:#0004;overflow:hidden}#time i{display:block;height:100%;background:#ffd43b;transform-origin:left}
+#card{background:#fff;color:#171a33;border-radius:18px;padding:clamp(22px,5vw,44px);font:700 clamp(23px,4.6vw,34px)/1.5 Outfit,sans-serif;box-shadow:0 8px 0 #0003}
+#ans{font:700 1em Outfit,sans-serif;width:min(100%,11em);padding:0 .3em;border:0;border-bottom:4px solid var(--c);border-radius:6px 6px 0 0;background:#eef0f8;color:#171a33;text-align:center}
+#card b{color:var(--c);text-decoration:underline;text-underline-offset:5px}
+#note{min-height:1.5em;font-weight:600}
+#fb h2{font-size:34px}
+#final{font:700 clamp(54px,14vw,96px)/1 Outfit,sans-serif}
+#miss{padding:0;list-style:none;display:grid;gap:10px}#miss li{background:#0003;border-radius:12px;padding:12px 16px}
+@media(prefers-reduced-motion:no-preference){#card.in{animation:i .25s}@keyframes i{from{transform:translateY(16px);opacity:0}}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+</style></head><body><main>
+<nav><a href="../">Map practice</a><a href="../flash-cards/">Flash cards</a><a href="../car-quiz/">Car quiz</a><a href="../race/">Bike race</a></nav>
+
+<section id="home" style="display:grid;gap:18px">
+<h1>Fill in the blank</h1>
+<p>Type the missing word before time runs out. Faster answers and streaks earn more points.</p>
+<div class="row"><label>What to study<select id="deck"></select></label>
+<label>Questions<select id="count"><option value="10">10</option><option value="20">20</option><option value="999">All</option></select></label>
+<label>Timer<select id="timer"><option value="30">30 seconds</option><option value="15">15 seconds</option><option value="0">No timer</option></select></label></div>
+<button class="big" id="start">Start</button><p id="best"></p>
+</section>
+
+<section id="play" style="display:grid;gap:18px" hidden>
+<div class="row" id="top"><span id="num"></span><span id="streak"></span><span id="pts"></span></div>
+<div id="time"><i></i></div>
+<form id="form" autocomplete="off" style="display:grid;gap:18px"><div id="card"></div>
+<p id="note" aria-live="polite"></p>
+<div class="row" id="acts"><button style="flex:2 1 180px">Submit</button><button type="button" class="quiet" id="hint">Hint (half points)</button><button type="button" class="quiet" id="idk">I don't know</button></div></form>
+<div id="fb" aria-live="assertive" hidden><h2 id="fbh"></h2><p id="fbp"></p></div>
+<button class="big" id="next" hidden>Next</button>
+</section>
+
+<section id="end" style="display:grid;gap:18px" hidden>
+<h1>Final score</h1><p id="final"></p><p id="sum"></p>
+<div class="row"><button id="again" style="flex:1">Play again</button><button id="redo" style="flex:1">Practice the ones I missed</button><button id="back" class="quiet">Change settings</button></div>
+<h2 id="mh">Review these</h2><ul id="miss"></ul>
+</section>
+</main>
+<script src="../cards.js"></script><script src="questions.js"></script><script src="quiz.js"></script>
+</body></html>

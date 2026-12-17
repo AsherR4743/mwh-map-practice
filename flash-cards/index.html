@@ -13,7 +13,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 main{max-width:820px;min-height:100%;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:14px}
 h1{font:700 32px/1.05 Gelasio,Georgia,serif;margin:0}
-nav{display:flex;gap:20px}nav a{color:#fff;font-weight:600;padding:6px 0}
+nav{display:flex;flex-wrap:wrap;gap:0 20px}nav a{color:#fff;font-weight:600;padding:6px 0}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button,select{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--soft);color:var(--on);cursor:pointer}
 button:disabled{opacity:.45;cursor:default}
@@ -32,7 +32,7 @@ select{flex:1 1 170px}
 @media(max-width:500px){#tip{display:none}}
 @media(prefers-reduced-motion:reduce){#card.turn{animation:none}}
 </style></head><body><main>
-<nav><a href="../">Map practice</a><a href="../car-quiz/">Car quiz</a></nav>
+<nav><a href="../">Map practice</a><a href="../car-quiz/">Car quiz</a><a href="../quiz/">Fill in the blank</a><a href="../race/">Bike race</a></nav>
 <h1>World history flash cards</h1>
 <div class="row"><select id="deck" aria-label="Deck"></select><button id="shuf">Shuffle</button><button id="side" aria-pressed="false">Definition first</button></div>
 <div class="row" style="justify-content:space-between"><span id="pos"></span><span id="score"></span></div>

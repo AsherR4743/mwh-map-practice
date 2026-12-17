@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World history bike race</title>
+<script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9f0ff,#0f1a2a);--ink:light-dark(#0f172a,#e7edf6);--card:light-dark(#fff,#1a2840);--grass:light-dark(#5cab4b,#23502a);--link:light-dark(#1d4ed8,#93b4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:auto;padding:18px 16px 32px;display:grid;gap:14px}
+nav,.row{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}.row{gap:12px}
+a{color:var(--link);font-weight:600;padding:4px 0}h1,h2,p,ul{margin:0}
+h1{font:700 clamp(30px,6vw,48px)/1.05 Outfit,sans-serif}h2{font:700 22px/1.2 Outfit,sans-serif}
+button,select{font:700 18px Outfit,sans-serif;min-height:52px;padding:0 20px;border-radius:12px;border:0;cursor:pointer;background:var(--card);color:var(--ink)}
+select{width:100%}label{display:grid;gap:4px;flex:1 1 180px;font-weight:600}
+.go{background:#1d4ed8;color:#fff;flex:1 1 180px}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#stats{justify-content:space-between;font:700 18px Outfit,sans-serif;font-variant-numeric:tabular-nums}
+#track{position:relative;border-block:14px solid var(--grass);background:#3d434d;border-radius:12px;overflow:hidden}
+.lane{position:relative;height:clamp(52px,9vh,70px);border-bottom:3px dashed #ffffff59}.lane:last-of-type{border:0}
+.lane.me{background:#ffffff1c}
+#flag{position:absolute;inset:0 10px 0 auto;width:16px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/16px 16px}
+.bike{position:absolute;left:0;bottom:3px;width:66px;height:46px;will-change:transform}
+.bike svg{width:100%;height:100%;display:block;overflow:visible}
+.name{position:absolute;right:38px;top:50%;translate:0 -50%;font:600 14px Inter,sans-serif;color:#ffffffb8}
+.wheel{transform-box:fill-box;transform-origin:center}
+.oops .bike svg{animation:sh .3s 2}@keyframes sh{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+.boost .bike svg{filter:drop-shadow(-9px 0 3px #ffb703)}
+#q{background:var(--card);border-radius:16px;min-height:142px;padding:18px 22px;display:grid;place-content:center;text-align:center;gap:6px;font:700 clamp(20px,3.6vw,27px)/1.35 Outfit,sans-serif}
+#q small{font:600 16px/1.4 Inter,sans-serif}#q.count{font-size:64px}
+#q.bad{background:#a3152f;color:#fff}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf button{min-height:84px;font-size:28px;color:#fff;touch-action:manipulation}
+#t{background:#14702b}#f{background:#b91c3c}.tf small{display:block;font:600 14px Inter,sans-serif}
+#miss{padding:0;list-style:none;display:grid;gap:8px}#miss li{background:var(--card);border-radius:10px;padding:10px 14px}
+@media(hover:none){.tf small{display:none}}
+@media(prefers-reduced-motion:reduce){.oops .bike svg{animation:none}}
+</style></head><body><main>
+<nav><a href="../">Map practice</a><a href="../flash-cards/">Flash cards</a><a href="../car-quiz/">Car quiz</a><a href="../quiz/">Fill in the blank</a></nav>
+<section id="home" style="display:grid;gap:16px">
+<h1>True or false bike race</h1>
+<p>Every right answer pedals you forward, and every 5 in a row gives you a boost. A wrong answer rolls you back and slows you down, so don't just guess.</p>
+<div class="row"><label>What to study<select id="deck"></select></label>
+<label>Other riders<select id="level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div>
+<div class="row"><button class="go" id="start">Start race</button></div><p id="best"></p>
+</section>
+<section id="game" style="display:grid;gap:14px" hidden>
+<div class="row" id="stats"><span id="place"></span><span id="streak"></span><span id="clock"></span></div>
+<div id="track" aria-hidden="true"></div>
+<div id="q" aria-live="polite"></div>
+<div class="tf" id="tf"><button id="t">True<small>T or ←</small></button><button id="f">False<small>F or →</small></button></div>
+</section>
+<section id="end" style="display:grid;gap:14px" hidden>
+<h1 id="result"></h1><p id="sum"></p>
+<div class="row"><button class="go" id="again">Race again</button><button id="back">Change settings</button></div>
+<h2 id="mh">The truth about the ones you missed</h2><ul id="miss"></ul>
+</section>
+</main>
+<script src="../cards.js"></script><script src="../quiz/questions.js"></script><script src="false.js"></script><script src="race.js"></script>
+</body></html>

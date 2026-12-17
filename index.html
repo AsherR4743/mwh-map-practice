@@ -19,7 +19,7 @@ button,.map,.slot,.tag,.chip{user-select:none;-webkit-user-select:none;-webkit-t
 <script>try{const t=localStorage.getItem('theme');if(t==='dark'||t==='light')document.documentElement.dataset.theme=t}catch{}</script>
 </head><body>
 <style>
-header{padding:22px 0 12px}.apps{display:flex;gap:20px;margin-top:8px}.apps a{color:light-dark(#1d4ed8,#93b4ff);font-weight:600;padding:6px 0}header p{margin:6px 0 0;color:var(--soft)}
+header{padding:22px 0 12px}.apps{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:8px}.apps a{color:light-dark(#1d4ed8,#93b4ff);font-weight:600;padding:6px 0}header p{margin:6px 0 0;color:var(--soft)}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
 button.main{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
@@ -28,7 +28,7 @@ button:focus-visible,.chip:focus-visible,.slot:focus-visible{outline:3px solid #
 </style>
 <header class="wrap">
 <h1>Modern World History (1st Semester) Map Practice</h1>
-<nav class="apps" aria-label="More study apps"><a href="flash-cards/">Flash cards</a><a href="car-quiz/">Car quiz</a></nav>
+<nav class="apps" aria-label="More study apps"><a href="flash-cards/">Flash cards</a><a href="car-quiz/">Car quiz</a><a href="quiz/">Fill in the blank</a><a href="race/">Bike race</a></nav>
 <p>Drag each place onto its circle. On a phone, tap a name, then tap a circle. Drag a placed name to move it, or tap it to send it back.</p>
 <div class="bar"><button class="main" id="check">Check answers</button><button id="show">Show answers</button><button id="reset">Reset</button><button id="theme">Dark mode</button><span id="score" aria-live="polite"></span></div>
 </header>
