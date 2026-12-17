@@ -100,7 +100,7 @@ const MWH_FALSE = {
 'Battle of Waterloo': [['Napoleon’s final loss was in Russia in 1812.', 'Napoleon’s final loss was at Waterloo in 1815.']],
 'Haitian Revolution (cause)': ['Glorious', 'Industrial'],
 'Urbanization': ['mercantilism', 'enclosure', ['Urbanization means people moving from cities to farms.', 'Urbanization means people moving from farms to cities.']],
-'Industrial Revolution (causes)': ['France', 'Russia', ['The agricultural revolution made less food, so people moved to cities.', 'The agricultural revolution made more food, so the population grew.']],
+'Industrial Revolution (causes)': ['France', 'Russia', ['Britain had to buy all of its coal and iron from other countries.', 'Britain had its own coal and iron.']],
 'Gutenberg invents the printing press': ['1517', '1750'],
 'Columbus sails to the New World': ['1455', '1517'],
 'Luther nails the 95 Theses': ['1492', '1598'],

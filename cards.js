@@ -99,7 +99,7 @@ const MWH_CARDS = [
 {"u": "III", "k": "Terms", "f": "Battle of Waterloo", "b": ["1815 in Belgium, Napoleon’s final loss, beaten by Wellington (British) and Blücher (Prussians)"]},
 {"u": "III", "k": "Terms", "f": "Haitian Revolution (cause)", "b": ["slavery on the sugar plantations was super brutal, enslaved people way outnumbered the whites, and the French Revolution spread ideas of liberty and equality"]},
 {"u": "IV", "k": "Terms", "f": "Urbanization", "b": ["people moving from farms to cities, cities grew fast because of factory jobs"]},
-{"u": "IV", "k": "Terms", "f": "Industrial Revolution (causes)", "b": ["started in Britain, the agricultural revolution made more food so the population grew, enclosure pushed farmers to cities for work, Britain also had coal, iron, rivers, money to invest, and colonies"]},
+{"u": "IV", "k": "Terms", "f": "Industrial Revolution (causes)", "b": ["started in Britain, enclosure pushed farmers to cities for work, Britain also had coal, iron, rivers, money to invest, and colonies"]},
 {"u": "", "k": "Dates", "f": "Gutenberg invents the printing press", "b": ["1455"]},
 {"u": "", "k": "Dates", "f": "Columbus sails to the New World", "b": ["1492"]},
 {"u": "", "k": "Dates", "f": "Luther nails the 95 Theses", "b": ["1517"]},
