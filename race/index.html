@@ -17,37 +17,46 @@ select{width:100%}label{display:grid;gap:4px;flex:1 1 180px;font-weight:600}
 .go{background:#1d4ed8;color:#fff;flex:1 1 180px}button:disabled{opacity:.55;cursor:default}
 :focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 #stats{justify-content:space-between;font:700 18px Outfit,sans-serif;font-variant-numeric:tabular-nums}
-#track{position:relative;border-block:14px solid var(--grass);background:#3d434d;border-radius:12px;overflow:hidden}
-.lane{position:relative;height:clamp(52px,9vh,70px);border-bottom:3px dashed #ffffff59}.lane:last-of-type{border:0}
+#track{position:relative;border-radius:12px;overflow:hidden;background:light-dark(#bfe6ff,#16263d)}
+#hills,#trees{position:absolute;inset:0 0 auto;height:64px;background-repeat:repeat-x}
+#hills{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22600%22 height=%2264%22%3E%3Cpath d=%22M0 64V40Q75 4 150 36T300 34T450 38T600 40V64Z%22 fill=%22%236f9fb8%22/%3E%3C/svg%3E");opacity:.6}#trees{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22420%22 height=%2264%22%3E%3Cpath d=%22M40 64V45%22 stroke=%22%236b4a2b%22 stroke-width=%225%22/%3E%3Ccircle cx=%2240%22 cy=%2233%22 r=%2216%22 fill=%22%232f7d3b%22/%3E%3Cpath d=%22M130 64V50%22 stroke=%22%236b4a2b%22 stroke-width=%225%22/%3E%3Ccircle cx=%22130%22 cy=%2241%22 r=%2212%22 fill=%22%232f7d3b%22/%3E%3Cpath d=%22M170 64V42%22 stroke=%22%236b4a2b%22 stroke-width=%225%22/%3E%3Ccircle cx=%22170%22 cy=%2229%22 r=%2218%22 fill=%22%232f7d3b%22/%3E%3Cpath d=%22M245 64V38h44V64Z%22 fill=%22%23e8d9bd%22/%3E%3Cpath d=%22M239 40 267 20 295 40Z%22 fill=%22%23b4533c%22/%3E%3Cpath d=%22M345 64V46%22 stroke=%22%236b4a2b%22 stroke-width=%225%22/%3E%3Ccircle cx=%22345%22 cy=%2235%22 r=%2215%22 fill=%22%232f7d3b%22/%3E%3Cpath d=%22M390 64V51%22 stroke=%22%236b4a2b%22 stroke-width=%225%22/%3E%3Ccircle cx=%22390%22 cy=%2243%22 r=%2211%22 fill=%22%232f7d3b%22/%3E%3C/svg%3E")}
+#lanes{position:relative;margin-top:64px;border-block:10px solid var(--grass);background:#3d434d;overflow:hidden}
+.lane{position:relative;height:clamp(52px,8vh,66px)}
+.lane+.lane::before{content:"";position:absolute;inset:-2px 0 auto;height:3px;background:repeating-linear-gradient(90deg,#ffffff80 0 34px,#0000 34px 64px) var(--road,0) 0/64px 3px}
 .lane.me{background:#ffffff1c}
-#flag{position:absolute;inset:0 10px 0 auto;width:16px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/16px 16px}
+#flag{position:absolute;inset:0 auto 0 0;width:24px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/16px 16px}
+#map{position:relative;height:6px;margin:8px 8px;border-radius:3px;background:light-dark(#b5c4d4,#33445f)}#map i{position:absolute;top:-5px;width:16px;height:16px;margin-left:-8px;border-radius:50%;border:2px solid var(--bg)}
 .bike{position:absolute;left:0;bottom:3px;width:66px;height:46px;will-change:transform}
 .bike svg{width:100%;height:100%;display:block;overflow:visible}
-.name{position:absolute;right:38px;top:50%;translate:0 -50%;font:600 14px Inter,sans-serif;color:#ffffffb8}
+.name{position:absolute;right:8px;top:3px;font:600 13px Inter,sans-serif;color:#ffffffd0;font-variant-numeric:tabular-nums}
 .wheel{transform-box:fill-box;transform-origin:center}
 .oops .bike svg{animation:sh .3s 2}@keyframes sh{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 .boost .bike svg{filter:drop-shadow(-9px 0 3px #ffb703)}
-#q{background:var(--card);border-radius:16px;min-height:142px;padding:18px 22px;display:grid;place-content:center;text-align:center;gap:6px;font:700 clamp(20px,3.6vw,27px)/1.35 Outfit,sans-serif}
+#say{display:grid;gap:6px}#limit{position:absolute;inset:auto 0 0;height:8px;background:#f59e0b;transform-origin:left}
+#q{position:relative;overflow:hidden;background:var(--card);border-radius:16px;min-height:142px;padding:18px 22px;display:grid;place-content:center;text-align:center;gap:6px;font:700 clamp(20px,3.6vw,27px)/1.35 Outfit,sans-serif}
 #q small{font:600 16px/1.4 Inter,sans-serif}#q.count{font-size:64px}
 #q.bad{background:#a3152f;color:#fff}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tf button{min-height:84px;font-size:28px;color:#fff;touch-action:manipulation}
 #t{background:#14702b}#f{background:#b91c3c}.tf small{display:block;font:600 14px Inter,sans-serif}
 #miss{padding:0;list-style:none;display:grid;gap:8px}#miss li{background:var(--card);border-radius:10px;padding:10px 14px}
+/* phones: keep the answer buttons on screen during a race */
+@media(max-height:820px){main:has(#game:not([hidden])) nav{display:none}.lane{height:54px}.bike svg{scale:.88;transform-origin:bottom}#q{min-height:124px;padding-block:12px 18px}.tf button{min-height:72px}}
 @media(hover:none){.tf small{display:none}}
 @media(prefers-reduced-motion:reduce){.oops .bike svg{animation:none}}
 </style></head><body><main>
 <nav><a href="../">Map practice</a><a href="../flash-cards/">Flash cards</a><a href="../car-quiz/">Car quiz</a><a href="../quiz/">Fill in the blank</a></nav>
 <section id="home" style="display:grid;gap:16px">
 <h1>True or false bike race</h1>
-<p>Every right answer pedals you forward, and every 5 in a row gives you a boost. A wrong answer rolls you back and slows you down, so don't just guess.</p>
+<p>Right answers make you faster, and streaks push harder. A wrong answer or running out of time kills your speed, so don't just guess. You get 12 seconds a question on easy, 8 on medium and 6 on hard.</p>
 <div class="row"><label>What to study<select id="deck"></select></label>
-<label>Other riders<select id="level"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label></div>
+<label>Other riders<select id="level"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></label></div>
 <div class="row"><button class="go" id="start">Start race</button></div><p id="best"></p>
 </section>
 <section id="game" style="display:grid;gap:14px" hidden>
 <div class="row" id="stats"><span id="place"></span><span id="streak"></span><span id="clock"></span></div>
-<div id="track" aria-hidden="true"></div>
-<div id="q" aria-live="polite"></div>
+<div id="map" aria-hidden="true"></div>
+<div id="track" aria-hidden="true"><div id="hills"></div><div id="trees"></div><div id="lanes"></div></div>
+<div id="q"><div id="say" aria-live="polite"></div><i id="limit"></i></div>
 <div class="tf" id="tf"><button id="t">True<small>T or ←</small></button><button id="f">False<small>F or →</small></button></div>
 </section>
 <section id="end" style="display:grid;gap:14px" hidden>
