@@ -58,10 +58,10 @@ async function say(text, id) {
 
 /* ---------- voice in ---------- */
 // Resolves { text } or { error }. Ends after a pause in speech, or after `wait` ms of silence.
-function listen(id, wait = 11000) {
+function listen(id, wait = 11000, pause = 2200, hint = 'Say your answer') {
   return new Promise(resolve => {
     if (!live(id)) return resolve({ text: '' });
-    show('listening', 'Listening', 'Say your answer');
+    show('listening', 'Listening', hint);
     const rec = new Recognition();
     let text = '', timer, over = false;
     const finish = error => {
@@ -75,7 +75,7 @@ function listen(id, wait = 11000) {
     rec.onresult = e => {
       text = Array.from(e.results, r => r[0].transcript).join(' ');
       $('said').textContent = `You: ${text}`;
-      arm(2200);
+      arm(pause);
     };
     rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') finish(e.error) };
     rec.onend = () => finish();
@@ -126,13 +126,48 @@ async function judge(client, messages) {
   return { ...out, content: res.content };
 }
 
+/* ---------- voice commands, handled here so they work without signal ---------- */
+const plain = t => t.toLowerCase().replace(/[^a-z ]/g, '').trim();
+const STOP = /^(stop|stop the quiz|end the quiz|quit)$/;
+const REPEAT = /^(repeat|repeat that|say that again|repeat the question|repeat the answer)$/;
+const SKIP = /^(skip|next|next question|skip it|skip this one)$/;
+// Misses are checked first, so "I didn't get it right" counts as a miss.
+const MISSED = /\b(missed|miss|mist|wrong|incorrect|no|nope|not|didnt|dont)\b/;
+const GOT = /\b(got|correct|right|yes|yeah|yep|i did)\b/;
+
+async function micBlocked(error, id) {
+  if (error !== 'not-allowed' && error !== 'service-not-allowed') return false;
+  $('reply').textContent = 'The microphone is blocked. Allow it for this site in your browser settings, then press start.';
+  await say('I can’t use the microphone. Allow it in your browser settings, then press start.', id);
+  return true;
+}
+
+/* ---------- no key: read the answer, then the student marks it ---------- */
+async function selfMark(c, id) {
+  $('reply').textContent = answer(c);
+  await say(`The answer is: ${answer(c)}`, id);
+  await say('Got it, or missed it?', id);
+  for (let tries = 0; live(id) && tries < 2; tries++) {
+    const { text, error } = await listen(id, 8000, 1200, 'Say “got it” or “missed it”');
+    if (!live(id) || await micBlocked(error, id)) return 'stop';
+    const cmd = plain(text);
+    if (STOP.test(cmd)) return 'stop';
+    if (SKIP.test(cmd)) return 'skip';
+    if (REPEAT.test(cmd)) { await say(`${answer(c)}. Got it, or missed it?`, id); tries--; continue }
+    if (MISSED.test(cmd)) { await say('Okay, we’ll come back to it.', id); return 'wrong' }
+    if (GOT.test(cmd)) { await say('Nice.', id); return 'correct' }
+    if (!tries) await say('Say got it, or missed it.', id);
+  }
+  return 'skip'; // never clearly marked, so it isn't scored
+}
+
 /* ---------- one card; returns 'correct' | 'wrong' | 'skip' | 'silent' | 'stop' ---------- */
 async function askCard(c, id, client) {
   const q = question(c);
   $('q').textContent = q; $('said').textContent = ''; $('reply').textContent = '';
   await say(q, id);
 
-  if (!client) { // no key or no speech recognition: think, then hear the answer
+  if (!Recognition) { // can't listen: think, then hear the answer
     if (live(id)) show('listening', 'Think', 'The answer is coming');
     for (let i = 0; i < 14 && live(id); i++) await sleep(500);
     $('reply').textContent = answer(c);
@@ -147,22 +182,19 @@ async function askCard(c, id, client) {
   while (live(id)) {
     const { text, error } = await listen(id);
     if (!live(id)) return 'stop';
-    if (error === 'not-allowed' || error === 'service-not-allowed') {
-      $('reply').textContent = 'The microphone is blocked. Allow it for this site in your browser settings, then press start.';
-      await say('I can’t use the microphone. Allow it in your browser settings, then press start.', id);
-      return 'stop';
-    }
+    if (await micBlocked(error, id)) return 'stop';
     if (!text) {
-      if (++quiet === 1) { await say('Take your time. You can also say hint, or skip.', id); continue }
+      if (++quiet === 1) { await say(`Take your time. You can also say ${client ? 'hint, or skip' : 'I don’t know, or skip'}.`, id); continue }
       $('reply').textContent = answer(c);
       await say(`Here’s the answer. ${answer(c)}`, id);
       return 'silent';
     }
     quiet = 0;
-    const cmd = text.toLowerCase().replace(/[^a-z ]/g, '').trim(); // handled here so they work without signal
-    if (/^(stop|stop the quiz|end the quiz|quit)$/.test(cmd)) return 'stop';
-    if (/^(repeat|repeat that|say that again|repeat the question)$/.test(cmd)) { await say(q, id); continue }
-    if (/^(skip|next|next question|skip it|skip this one)$/.test(cmd)) return 'skip';
+    const cmd = plain(text);
+    if (STOP.test(cmd)) return 'stop';
+    if (REPEAT.test(cmd)) { await say(q, id); continue }
+    if (SKIP.test(cmd)) return 'skip';
+    if (!client) return selfMark(c, id);
 
     show('thinking', 'Checking', '');
     messages.push({ role: 'user', content: (messages.length ? '' : intro) + text });
@@ -196,7 +228,7 @@ async function start() {
   const client = key && Recognition ? new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true, timeout: 20000, maxRetries: 1 }) : null;
   keepAwake();
   const queue = shuffle(CARDS.filter(DECKS[+$('deck').value][1]));
-  await say(client ? 'Okay, let’s study. Answer out loud after each question.' : 'Okay. I’ll read a question, give you time to think, then read the answer.', id);
+  await say(client ? 'Okay, let’s study. Answer out loud after each question.' : Recognition ? 'Okay, let’s study. Answer out loud, then I’ll read the answer and you tell me if you got it.' : 'Okay. I’ll read a question, give you time to think, then read the answer.', id);
   let silent = 0;
   while (live(id) && queue.length) {
     const c = queue.shift();
@@ -227,7 +259,7 @@ async function keepAwake() { try { wake = await navigator.wakeLock?.request('scr
 /* ---------- page ---------- */
 function idle() {
   const key = store.get(KEY);
-  show('idle', 'Start', !Recognition ? 'This browser can’t listen, so I’ll read questions and answers' : key ? 'I’ll ask, you answer out loud' : 'No API key yet, so I’ll read questions and answers');
+  show('idle', 'Start', !Recognition ? 'This browser can’t listen, so I’ll read questions and answers' : key ? 'I’ll ask, you answer, Claude grades it' : 'I’ll ask, you answer out loud');
   $('kstate').textContent = key ? 'A key is saved in this browser.' : 'No key saved yet.';
   $('forget').disabled = !key;
 }
@@ -242,5 +274,4 @@ $('save').onclick = () => {
 $('forget').onclick = () => { store.set(KEY, null); idle() };
 document.addEventListener('visibilitychange', () => { if (document.hidden && $('go').dataset.s !== 'idle') stop() });
 const d = store.get('mwh-car-deck'); if (DECKS[d]) $('deck').value = d;
-$('setup').open = !store.get(KEY);
 idle();

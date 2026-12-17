@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>World history car quiz</title>
-<meta name="claude:search" content="A hands-free voice quiz for a modern world history fall exam. It asks a question out loud, listens to the spoken answer, has Claude grade it, and moves on. One large start button on a plain page.">
+<meta name="claude:search" content="A hands-free voice quiz for a modern world history fall exam. It asks a question out loud, listens to the spoken answer, reads the correct answer, and keeps score. Claude can grade answers if a key is added. One large start button on a plain page.">
 <!-- The page holds an API key, so it may only run its own code and only talk to the Claude API. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.anthropic.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
@@ -32,13 +32,13 @@ details>div{display:grid;gap:12px;padding-bottom:16px}details input,details butt
 <button id="go" data-s="idle"><span id="big">Start</span><small id="sub"></small></button>
 <div aria-live="polite" style="display:grid;gap:6px"><p id="q"></p><p id="said"></p><p id="reply"></p></div>
 <div class="row"><select id="deck" aria-label="What to study"></select><span id="score"></span></div>
-<details id="setup"><summary>Claude API key</summary><div>
+<details id="setup"><summary>Optional: have Claude grade answers</summary><div>
 <p id="kstate"></p>
 <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" aria-label="Claude API key" placeholder="Paste your key here"><button id="save">Save</button><button id="forget">Remove</button></div>
 <p>Make a key at <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">platform.claude.com</a>. It is saved only in this browser and sent only to the Claude API. Use a separate key just for this, set a low spend limit, and don't save it on a shared device.</p>
-<p>Without a key, the quiz still reads each question, gives you time to think, then reads the answer.</p></div></details>
+<p>You don't need a key. Without one, the quiz reads you the answer and you say if you got it. With one, Claude grades your answer and can give hints.</p></div></details>
 <details><summary>Things you can say</summary><div><ul>
-<li>Your answer, in your own words</li><li>“Hint”, “repeat” or “skip”</li><li>“I don't know” to hear the answer</li><li>A question, like “wait, who was he married to?”</li><li>“Stop the quiz” to finish</li></ul>
+<li>Your answer, in your own words</li><li>“Got it” or “missed it”, after you hear the answer</li><li>“Repeat” or “skip”</li><li>“I don't know” to hear the answer</li><li>With a Claude key: “hint”, or a question like “wait, who was he married to?”</li><li>“Stop the quiz” to finish</li></ul>
 <p>Keep this page open with the screen on. Locking the phone or switching apps stops the quiz.</p></div></details>
 </main>
 <script src="../cards.js"></script>
